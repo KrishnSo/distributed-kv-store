@@ -1,0 +1,44 @@
+{
+  "config": {
+    "nodes": 3,
+    "replication_factor": 1,
+    "operations_per_phase": 1500,
+    "concurrency": 12,
+    "keys": 600,
+    "write_ratio": 0.2,
+    "heartbeat_ms": 250,
+    "peer_timeout_ms": 150,
+    "cluster": "node0:127.0.0.1:64451,node1:127.0.0.1:64452,node2:127.0.0.1:64453"
+  },
+  "phases": {
+    "baseline": {
+      "name": "baseline",
+      "operations": 1500,
+      "successes": 1500,
+      "errors": 0,
+      "throughput_ops_sec": 2432.88,
+      "latency_p50_ms": 4.872,
+      "latency_p99_ms": 7.277,
+      "elapsed_sec": 0.617
+    },
+    "after_node0_failure": {
+      "name": "after_node0_failure",
+      "operations": 1500,
+      "successes": 1500,
+      "errors": 0,
+      "throughput_ops_sec": 3637.95,
+      "latency_p50_ms": 3.2,
+      "latency_p99_ms": 9.999,
+      "elapsed_sec": 0.412
+    }
+  },
+  "failure": {
+    "terminated_node": "node0",
+    "surviving_endpoints": [
+      "127.0.0.1:64452",
+      "127.0.0.1:64453"
+    ],
+    "post_failure_read_checks": 200,
+    "post_failure_read_successes": 200
+  }
+}
