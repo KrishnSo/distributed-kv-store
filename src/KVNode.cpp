@@ -61,6 +61,11 @@ std::string makeLocalDeleteCommand(const std::string& key, uint64_t version) {
     return "LOCAL_DELETE " + key + " " + std::to_string(version);
 }
 
+uint64_t elapsedMicros(std::chrono::steady_clock::time_point started) {
+    using namespace std::chrono;
+    return static_cast<uint64_t>(duration_cast<microseconds>(steady_clock::now() - started).count());
+}
+
 }  // namespace
 
 KVNode::KVNode(
@@ -98,7 +103,7 @@ std::string KVNode::handleCommand(const std::string& line) {
     if (op == "STATS") {
         std::ostringstream out;
         out << "OK live=" << store_.liveSize() << " total=" << store_.totalEntries()
-            << " cluster=" << cluster_.describeStatus();
+            << " cluster=" << cluster_.describeStatus() << " " << metricsSummary();
         return out.str();
     }
 
@@ -178,10 +183,14 @@ const NodeInfo& KVNode::self() const noexcept {
 }
 
 std::string KVNode::handlePut(const std::string& key, const std::string& value) {
+    const auto started = std::chrono::steady_clock::now();
+    metrics_.clientPuts.fetch_add(1, std::memory_order_relaxed);
+
     const uint64_t version = nextVersion();
     const std::size_t desiredCopies = desiredReplicaCopies();
     const std::vector<NodeInfo> candidates = cluster_.preferenceListForKey(key, cluster_.nodeCount(), false);
 
+    std::size_t attempts = 0;
     std::size_t successes = 0;
     for (const NodeInfo& node : candidates) {
         if (successes >= desiredCopies) {
@@ -190,10 +199,15 @@ std::string KVNode::handlePut(const std::string& key, const std::string& value) 
         if (!shouldTryNode(node)) {
             continue;
         }
+        ++attempts;
         if (applyToNode(node, makeLocalPutCommand(key, version, value))) {
             ++successes;
         }
     }
+
+    metrics_.putWriteAttempts.fetch_add(attempts, std::memory_order_relaxed);
+    metrics_.putWriteSuccesses.fetch_add(successes, std::memory_order_relaxed);
+    metrics_.putCoordinationMicros.fetch_add(elapsedMicros(started), std::memory_order_relaxed);
 
     if (successes == 0) {
         return "ERROR no replicas reachable";
@@ -203,8 +217,13 @@ std::string KVNode::handlePut(const std::string& key, const std::string& value) 
 }
 
 std::string KVNode::handleGet(const std::string& key) {
+    const auto started = std::chrono::steady_clock::now();
+    metrics_.clientGets.fetch_add(1, std::memory_order_relaxed);
+
     const std::vector<NodeInfo> candidates = cluster_.preferenceListForKey(key, cluster_.nodeCount(), false);
 
+    std::size_t readAttempts = 0;
+    std::size_t readSuccesses = 0;
     bool reachedAny = false;
     std::optional<StoredValue> best;
     for (const NodeInfo& node : candidates) {
@@ -212,10 +231,12 @@ std::string KVNode::handleGet(const std::string& key) {
             continue;
         }
 
+        ++readAttempts;
         ReadResult result = readFromNode(node, key);
         if (!result.reached) {
             continue;
         }
+        ++readSuccesses;
         reachedAny = true;
         if (result.hasEntry && (!best.has_value() || result.entry.version > best->version)) {
             best = result.entry;
@@ -223,10 +244,19 @@ std::string KVNode::handleGet(const std::string& key) {
     }
 
     if (!best.has_value()) {
+        metrics_.getReadAttempts.fetch_add(readAttempts, std::memory_order_relaxed);
+        metrics_.getReadSuccesses.fetch_add(readSuccesses, std::memory_order_relaxed);
+        metrics_.getCoordinationMicros.fetch_add(elapsedMicros(started), std::memory_order_relaxed);
         return reachedAny ? "NOT_FOUND" : "ERROR no replicas reachable";
     }
 
-    repairReplicas(key, *best);
+    FanoutStats repairStats = repairReplicas(key, *best);
+    metrics_.getReadAttempts.fetch_add(readAttempts, std::memory_order_relaxed);
+    metrics_.getReadSuccesses.fetch_add(readSuccesses, std::memory_order_relaxed);
+    metrics_.getRepairAttempts.fetch_add(repairStats.attempts, std::memory_order_relaxed);
+    metrics_.getRepairSuccesses.fetch_add(repairStats.successes, std::memory_order_relaxed);
+    metrics_.getCoordinationMicros.fetch_add(elapsedMicros(started), std::memory_order_relaxed);
+
     if (best->deleted) {
         return "NOT_FOUND";
     }
@@ -234,10 +264,14 @@ std::string KVNode::handleGet(const std::string& key) {
 }
 
 std::string KVNode::handleDelete(const std::string& key) {
+    const auto started = std::chrono::steady_clock::now();
+    metrics_.clientDeletes.fetch_add(1, std::memory_order_relaxed);
+
     const uint64_t version = nextVersion();
     const std::size_t desiredCopies = desiredReplicaCopies();
     const std::vector<NodeInfo> candidates = cluster_.preferenceListForKey(key, cluster_.nodeCount(), false);
 
+    std::size_t attempts = 0;
     std::size_t successes = 0;
     for (const NodeInfo& node : candidates) {
         if (successes >= desiredCopies) {
@@ -246,10 +280,15 @@ std::string KVNode::handleDelete(const std::string& key) {
         if (!shouldTryNode(node)) {
             continue;
         }
+        ++attempts;
         if (applyToNode(node, makeLocalDeleteCommand(key, version))) {
             ++successes;
         }
     }
+
+    metrics_.deleteWriteAttempts.fetch_add(attempts, std::memory_order_relaxed);
+    metrics_.deleteWriteSuccesses.fetch_add(successes, std::memory_order_relaxed);
+    metrics_.deleteCoordinationMicros.fetch_add(elapsedMicros(started), std::memory_order_relaxed);
 
     if (successes == 0) {
         return "ERROR no replicas reachable";
@@ -332,15 +371,22 @@ KVNode::ReadResult KVNode::readFromNode(const NodeInfo& node, const std::string&
     return {true, true, value};
 }
 
-void KVNode::repairReplicas(const std::string& key, const StoredValue& value) {
+KVNode::FanoutStats KVNode::repairReplicas(const std::string& key, const StoredValue& value) {
+    FanoutStats stats;
     const std::vector<NodeInfo> targets = cluster_.replicaTargetsForKey(key);
     for (const NodeInfo& node : targets) {
+        ++stats.attempts;
+        bool ok = false;
         if (value.deleted) {
-            applyToNode(node, makeLocalDeleteCommand(key, value.version));
+            ok = applyToNode(node, makeLocalDeleteCommand(key, value.version));
         } else {
-            applyToNode(node, makeLocalPutCommand(key, value.version, value.value));
+            ok = applyToNode(node, makeLocalPutCommand(key, value.version, value.value));
+        }
+        if (ok) {
+            ++stats.successes;
         }
     }
+    return stats;
 }
 
 bool KVNode::shouldTryNode(const NodeInfo& node) const {
@@ -356,6 +402,25 @@ uint64_t KVNode::nextVersion() {
     const auto nowMs = duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count();
     const uint64_t counter = versionCounter_.fetch_add(1, std::memory_order_relaxed) % 1000000ull;
     return static_cast<uint64_t>(nowMs) * 1000000ull + counter;
+}
+
+std::string KVNode::metricsSummary() const {
+    std::ostringstream out;
+    out << "client_gets=" << metrics_.clientGets.load(std::memory_order_relaxed)
+        << " client_puts=" << metrics_.clientPuts.load(std::memory_order_relaxed)
+        << " client_deletes=" << metrics_.clientDeletes.load(std::memory_order_relaxed)
+        << " get_read_attempts=" << metrics_.getReadAttempts.load(std::memory_order_relaxed)
+        << " get_read_successes=" << metrics_.getReadSuccesses.load(std::memory_order_relaxed)
+        << " get_repair_attempts=" << metrics_.getRepairAttempts.load(std::memory_order_relaxed)
+        << " get_repair_successes=" << metrics_.getRepairSuccesses.load(std::memory_order_relaxed)
+        << " put_write_attempts=" << metrics_.putWriteAttempts.load(std::memory_order_relaxed)
+        << " put_write_successes=" << metrics_.putWriteSuccesses.load(std::memory_order_relaxed)
+        << " delete_write_attempts=" << metrics_.deleteWriteAttempts.load(std::memory_order_relaxed)
+        << " delete_write_successes=" << metrics_.deleteWriteSuccesses.load(std::memory_order_relaxed)
+        << " get_coordination_us=" << metrics_.getCoordinationMicros.load(std::memory_order_relaxed)
+        << " put_coordination_us=" << metrics_.putCoordinationMicros.load(std::memory_order_relaxed)
+        << " delete_coordination_us=" << metrics_.deleteCoordinationMicros.load(std::memory_order_relaxed);
+    return out.str();
 }
 
 void KVNode::heartbeatLoop() {

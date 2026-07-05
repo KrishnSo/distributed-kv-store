@@ -2,7 +2,9 @@
 
 #include <cerrno>
 #include <cstring>
+#include <optional>
 #include <string>
+#include <unordered_map>
 
 #include <fcntl.h>
 #include <netdb.h>
@@ -74,9 +76,7 @@ int connectWithTimeout(const addrinfo* address, int timeoutMs, std::string& erro
     return -1;
 }
 
-}  // namespace
-
-TcpResponse sendCommand(const std::string& host, int port, const std::string& command, int timeoutMs) {
+int connectToHost(const std::string& host, int port, int timeoutMs, std::string& error) {
     addrinfo hints{};
     hints.ai_socktype = SOCK_STREAM;
     hints.ai_family = AF_UNSPEC;
@@ -85,11 +85,11 @@ TcpResponse sendCommand(const std::string& host, int port, const std::string& co
     const std::string portText = std::to_string(port);
     const int gai = getaddrinfo(host.c_str(), portText.c_str(), &hints, &addresses);
     if (gai != 0) {
-        return {false, "", std::string("getaddrinfo: ") + gai_strerror(gai)};
+        error = std::string("getaddrinfo: ") + gai_strerror(gai);
+        return -1;
     }
 
     int fd = -1;
-    std::string error;
     for (const addrinfo* current = addresses; current != nullptr; current = current->ai_next) {
         fd = connectWithTimeout(current, timeoutMs, error);
         if (fd >= 0) {
@@ -97,25 +97,64 @@ TcpResponse sendCommand(const std::string& host, int port, const std::string& co
         }
     }
     freeaddrinfo(addresses);
+    return fd;
+}
 
-    if (fd < 0) {
-        return {false, "", error.empty() ? "connect failed" : error};
-    }
-
+bool exchangeOnSocket(int fd, const std::string& command, std::string& responseLine, std::string& error) {
     const std::string payload = command + "\n";
     if (!writeAllToSocket(fd, payload)) {
-        std::string writeError = lastError("send");
-        closeSocketQuietly(fd);
-        return {false, "", writeError};
+        error = lastError("send");
+        return false;
     }
 
     std::optional<std::string> response = readLineFromSocket(fd);
-    closeSocketQuietly(fd);
     if (!response.has_value()) {
-        return {false, "", "no response"};
+        error = "no response";
+        return false;
     }
 
-    return {true, *response, ""};
+    responseLine = *response;
+    return true;
+}
+
+struct ConnectionCache {
+    ~ConnectionCache() {
+        for (auto& [key, fd] : fds) {
+            (void)key;
+            closeSocketQuietly(fd);
+        }
+    }
+
+    std::unordered_map<std::string, int> fds;
+};
+
+}  // namespace
+
+TcpResponse sendCommand(const std::string& host, int port, const std::string& command, int timeoutMs) {
+    static thread_local ConnectionCache cache;
+    const std::string cacheKey = host + ":" + std::to_string(port);
+    std::string error;
+
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        auto it = cache.fds.find(cacheKey);
+        if (it == cache.fds.end()) {
+            int fd = connectToHost(host, port, timeoutMs, error);
+            if (fd < 0) {
+                return {false, "", error.empty() ? "connect failed" : error};
+            }
+            it = cache.fds.emplace(cacheKey, fd).first;
+        }
+
+        std::string responseLine;
+        if (exchangeOnSocket(it->second, command, responseLine, error)) {
+            return {true, responseLine, ""};
+        }
+
+        closeSocketQuietly(it->second);
+        cache.fds.erase(it);
+    }
+
+    return {false, "", error.empty() ? "request failed" : error};
 }
 
 }  // namespace kv

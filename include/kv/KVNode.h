@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <utility>
 #include <string>
 #include <thread>
 #include <vector>
@@ -54,6 +55,28 @@ private:
         StoredValue entry;
     };
 
+    struct FanoutStats {
+        std::size_t attempts = 0;
+        std::size_t successes = 0;
+    };
+
+    struct Metrics {
+        std::atomic<uint64_t> clientGets{0};
+        std::atomic<uint64_t> clientPuts{0};
+        std::atomic<uint64_t> clientDeletes{0};
+        std::atomic<uint64_t> getReadAttempts{0};
+        std::atomic<uint64_t> getReadSuccesses{0};
+        std::atomic<uint64_t> getRepairAttempts{0};
+        std::atomic<uint64_t> getRepairSuccesses{0};
+        std::atomic<uint64_t> putWriteAttempts{0};
+        std::atomic<uint64_t> putWriteSuccesses{0};
+        std::atomic<uint64_t> deleteWriteAttempts{0};
+        std::atomic<uint64_t> deleteWriteSuccesses{0};
+        std::atomic<uint64_t> getCoordinationMicros{0};
+        std::atomic<uint64_t> putCoordinationMicros{0};
+        std::atomic<uint64_t> deleteCoordinationMicros{0};
+    };
+
     std::string handlePut(const std::string& key, const std::string& value);
     std::string handleGet(const std::string& key);
     std::string handleDelete(const std::string& key);
@@ -63,10 +86,11 @@ private:
 
     bool applyToNode(const NodeInfo& node, const std::string& command);
     ReadResult readFromNode(const NodeInfo& node, const std::string& key);
-    void repairReplicas(const std::string& key, const StoredValue& value);
+    FanoutStats repairReplicas(const std::string& key, const StoredValue& value);
     bool shouldTryNode(const NodeInfo& node) const;
     std::size_t desiredReplicaCopies() const;
     uint64_t nextVersion();
+    std::string metricsSummary() const;
 
     void heartbeatLoop();
 
@@ -80,6 +104,7 @@ private:
     std::atomic<bool> heartbeatRunning_{false};
     std::thread heartbeatThread_;
     std::atomic<uint64_t> versionCounter_{0};
+    Metrics metrics_;
 };
 
 }  // namespace kv

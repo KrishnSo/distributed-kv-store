@@ -78,17 +78,19 @@ printf "STATS\n" | nc 127.0.0.1 19000
 The benchmark launches a local cluster, preloads keys, measures steady-state performance, terminates `node0`, waits for heartbeat detection, then measures again on the surviving nodes.
 
 ```bash
-python3 scripts/benchmark.py --server-bin build/kv-server --operations 1500 --concurrency 12 --keys 600
+python3 scripts/benchmark.py --server-bin build/kv-server --operations 1500 --concurrency 12 --keys 600 --trials 5 --warmup-operations 300
 ```
 
-Latest local run:
+Latest local run, aggregated over 5 trials:
 
-| Phase | Throughput | p50 latency | p99 latency | Errors |
+| Phase | Throughput mean / median / stddev | p50 mean / median / stddev | p99 mean / median / stddev | Errors |
 | --- | ---: | ---: | ---: | ---: |
-| Baseline | 2432.88 ops/sec | 4.872 ms | 7.277 ms | 0 |
-| After `node0` failure | 3637.95 ops/sec | 3.2 ms | 9.999 ms | 0 |
+| Baseline | 4233.22 / 4314.91 / 181.73 ops/sec | 2.281 / 2.262 / 0.066 ms | 7.972 / 7.979 / 0.251 ms | 0 |
+| After `node0` failure | 3502.23 / 3527.61 / 52.95 ops/sec | 2.821 / 2.819 / 0.025 ms | 8.089 / 8.089 / 0.085 ms | 0 |
 
-Post-failure read validation: `200/200` reads succeeded from surviving nodes.
+Post-failure read validation: `1000/1000` reads succeeded from surviving nodes across all trials.
+
+Instrumentation showed the original single-run throughput increase did not reproduce under controlled multi-trial conditions. GET read fan-out dropped from 3.0 to 2.0 nodes after failure and average GET coordination fell from 465.854 us to 291.506 us, but total throughput dropped because the same client concurrency was served by two coordinator nodes instead of three.
 
 Raw benchmark output is saved to `benchmarks/results/latest.json`.
 

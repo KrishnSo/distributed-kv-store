@@ -6,39 +6,719 @@
     "concurrency": 12,
     "keys": 600,
     "write_ratio": 0.2,
+    "trials": 5,
+    "warmup_operations": 300,
+    "failure_settle_seconds": 1.0,
+    "trial_settle_seconds": 3.0,
+    "read_checks": 200,
     "heartbeat_ms": 250,
-    "peer_timeout_ms": 150,
-    "cluster": "node0:127.0.0.1:64451,node1:127.0.0.1:64452,node2:127.0.0.1:64453"
+    "peer_timeout_ms": 150
   },
-  "phases": {
+  "trials": [
+    {
+      "trial": 1,
+      "cluster": "node0:127.0.0.1:58629,node1:127.0.0.1:58630,node2:127.0.0.1:58631",
+      "ports": [
+        58629,
+        58630,
+        58631
+      ],
+      "phases": {
+        "baseline": {
+          "name": "baseline",
+          "operations": 1500,
+          "successes": 1500,
+          "errors": 0,
+          "throughput_ops_sec": 3915.72,
+          "latency_p50_ms": 2.38,
+          "latency_p99_ms": 8.233,
+          "elapsed_sec": 0.383,
+          "metrics_delta": {
+            "client_deletes": 0,
+            "client_gets": 1168,
+            "client_puts": 332,
+            "delete_coordination_us": 0,
+            "delete_write_attempts": 0,
+            "delete_write_successes": 0,
+            "get_coordination_us": 506983,
+            "get_read_attempts": 3504,
+            "get_read_successes": 3504,
+            "get_repair_attempts": 2336,
+            "get_repair_successes": 2336,
+            "live": 0,
+            "put_coordination_us": 62958,
+            "put_write_attempts": 664,
+            "put_write_successes": 664,
+            "total": 0
+          },
+          "instrumentation": {
+            "client_gets": 1168,
+            "client_puts": 332,
+            "client_deletes": 0,
+            "avg_get_read_attempts_per_get": 3.0,
+            "avg_get_read_successes_per_get": 3.0,
+            "avg_get_repair_attempts_per_get": 2.0,
+            "avg_get_repair_successes_per_get": 2.0,
+            "avg_put_write_attempts_per_put": 2.0,
+            "avg_put_write_successes_per_put": 2.0,
+            "avg_delete_write_attempts_per_delete": 0.0,
+            "avg_get_coordination_us": 434.061,
+            "avg_put_coordination_us": 189.633,
+            "avg_delete_coordination_us": 0.0
+          }
+        },
+        "after_node0_failure": {
+          "name": "after_node0_failure",
+          "operations": 1500,
+          "successes": 1500,
+          "errors": 0,
+          "throughput_ops_sec": 3483.88,
+          "latency_p50_ms": 2.855,
+          "latency_p99_ms": 8.089,
+          "elapsed_sec": 0.431,
+          "metrics_delta": {
+            "client_deletes": 0,
+            "client_gets": 1168,
+            "client_puts": 332,
+            "delete_coordination_us": 0,
+            "delete_write_attempts": 0,
+            "delete_write_successes": 0,
+            "get_coordination_us": 371137,
+            "get_read_attempts": 2336,
+            "get_read_successes": 2336,
+            "get_repair_attempts": 2336,
+            "get_repair_successes": 2336,
+            "live": 330,
+            "put_coordination_us": 57831,
+            "put_write_attempts": 664,
+            "put_write_successes": 664,
+            "total": 330
+          },
+          "instrumentation": {
+            "client_gets": 1168,
+            "client_puts": 332,
+            "client_deletes": 0,
+            "avg_get_read_attempts_per_get": 2.0,
+            "avg_get_read_successes_per_get": 2.0,
+            "avg_get_repair_attempts_per_get": 2.0,
+            "avg_get_repair_successes_per_get": 2.0,
+            "avg_put_write_attempts_per_put": 2.0,
+            "avg_put_write_successes_per_put": 2.0,
+            "avg_delete_write_attempts_per_delete": 0.0,
+            "avg_get_coordination_us": 317.754,
+            "avg_put_coordination_us": 174.19,
+            "avg_delete_coordination_us": 0.0
+          }
+        }
+      },
+      "failure": {
+        "terminated_node": "node0",
+        "surviving_endpoints": [
+          "127.0.0.1:58630",
+          "127.0.0.1:58631"
+        ],
+        "post_failure_read_checks": 200,
+        "post_failure_read_successes": 200
+      }
+    },
+    {
+      "trial": 2,
+      "cluster": "node0:127.0.0.1:58809,node1:127.0.0.1:58810,node2:127.0.0.1:58811",
+      "ports": [
+        58809,
+        58810,
+        58811
+      ],
+      "phases": {
+        "baseline": {
+          "name": "baseline",
+          "operations": 1500,
+          "successes": 1500,
+          "errors": 0,
+          "throughput_ops_sec": 4315.03,
+          "latency_p50_ms": 2.313,
+          "latency_p99_ms": 7.668,
+          "elapsed_sec": 0.348,
+          "metrics_delta": {
+            "client_deletes": 0,
+            "client_gets": 1188,
+            "client_puts": 312,
+            "delete_coordination_us": 0,
+            "delete_write_attempts": 0,
+            "delete_write_successes": 0,
+            "get_coordination_us": 551739,
+            "get_read_attempts": 3564,
+            "get_read_successes": 3564,
+            "get_repair_attempts": 2376,
+            "get_repair_successes": 2376,
+            "live": 0,
+            "put_coordination_us": 60029,
+            "put_write_attempts": 624,
+            "put_write_successes": 624,
+            "total": 0
+          },
+          "instrumentation": {
+            "client_gets": 1188,
+            "client_puts": 312,
+            "client_deletes": 0,
+            "avg_get_read_attempts_per_get": 3.0,
+            "avg_get_read_successes_per_get": 3.0,
+            "avg_get_repair_attempts_per_get": 2.0,
+            "avg_get_repair_successes_per_get": 2.0,
+            "avg_put_write_attempts_per_put": 2.0,
+            "avg_put_write_successes_per_put": 2.0,
+            "avg_delete_write_attempts_per_delete": 0.0,
+            "avg_get_coordination_us": 464.427,
+            "avg_put_coordination_us": 192.401,
+            "avg_delete_coordination_us": 0.0
+          }
+        },
+        "after_node0_failure": {
+          "name": "after_node0_failure",
+          "operations": 1500,
+          "successes": 1500,
+          "errors": 0,
+          "throughput_ops_sec": 3418.62,
+          "latency_p50_ms": 2.819,
+          "latency_p99_ms": 8.192,
+          "elapsed_sec": 0.439,
+          "metrics_delta": {
+            "client_deletes": 0,
+            "client_gets": 1188,
+            "client_puts": 312,
+            "delete_coordination_us": 0,
+            "delete_write_attempts": 0,
+            "delete_write_successes": 0,
+            "get_coordination_us": 312076,
+            "get_read_attempts": 2376,
+            "get_read_successes": 2376,
+            "get_repair_attempts": 2376,
+            "get_repair_successes": 2376,
+            "live": 339,
+            "put_coordination_us": 43813,
+            "put_write_attempts": 624,
+            "put_write_successes": 624,
+            "total": 339
+          },
+          "instrumentation": {
+            "client_gets": 1188,
+            "client_puts": 312,
+            "client_deletes": 0,
+            "avg_get_read_attempts_per_get": 2.0,
+            "avg_get_read_successes_per_get": 2.0,
+            "avg_get_repair_attempts_per_get": 2.0,
+            "avg_get_repair_successes_per_get": 2.0,
+            "avg_put_write_attempts_per_put": 2.0,
+            "avg_put_write_successes_per_put": 2.0,
+            "avg_delete_write_attempts_per_delete": 0.0,
+            "avg_get_coordination_us": 262.69,
+            "avg_put_coordination_us": 140.426,
+            "avg_delete_coordination_us": 0.0
+          }
+        }
+      },
+      "failure": {
+        "terminated_node": "node0",
+        "surviving_endpoints": [
+          "127.0.0.1:58810",
+          "127.0.0.1:58811"
+        ],
+        "post_failure_read_checks": 200,
+        "post_failure_read_successes": 200
+      }
+    },
+    {
+      "trial": 3,
+      "cluster": "node0:127.0.0.1:58983,node1:127.0.0.1:58984,node2:127.0.0.1:58985",
+      "ports": [
+        58983,
+        58984,
+        58985
+      ],
+      "phases": {
+        "baseline": {
+          "name": "baseline",
+          "operations": 1500,
+          "successes": 1500,
+          "errors": 0,
+          "throughput_ops_sec": 4255.15,
+          "latency_p50_ms": 2.227,
+          "latency_p99_ms": 8.203,
+          "elapsed_sec": 0.353,
+          "metrics_delta": {
+            "client_deletes": 0,
+            "client_gets": 1172,
+            "client_puts": 328,
+            "delete_coordination_us": 0,
+            "delete_write_attempts": 0,
+            "delete_write_successes": 0,
+            "get_coordination_us": 583341,
+            "get_read_attempts": 3516,
+            "get_read_successes": 3516,
+            "get_repair_attempts": 2344,
+            "get_repair_successes": 2344,
+            "live": 0,
+            "put_coordination_us": 65959,
+            "put_write_attempts": 656,
+            "put_write_successes": 656,
+            "total": 0
+          },
+          "instrumentation": {
+            "client_gets": 1172,
+            "client_puts": 328,
+            "client_deletes": 0,
+            "avg_get_read_attempts_per_get": 3.0,
+            "avg_get_read_successes_per_get": 3.0,
+            "avg_get_repair_attempts_per_get": 2.0,
+            "avg_get_repair_successes_per_get": 2.0,
+            "avg_put_write_attempts_per_put": 2.0,
+            "avg_put_write_successes_per_put": 2.0,
+            "avg_delete_write_attempts_per_delete": 0.0,
+            "avg_get_coordination_us": 497.731,
+            "avg_put_coordination_us": 201.095,
+            "avg_delete_coordination_us": 0.0
+          }
+        },
+        "after_node0_failure": {
+          "name": "after_node0_failure",
+          "operations": 1500,
+          "successes": 1500,
+          "errors": 0,
+          "throughput_ops_sec": 3527.61,
+          "latency_p50_ms": 2.833,
+          "latency_p99_ms": 8.142,
+          "elapsed_sec": 0.425,
+          "metrics_delta": {
+            "client_deletes": 0,
+            "client_gets": 1172,
+            "client_puts": 328,
+            "delete_coordination_us": 0,
+            "delete_write_attempts": 0,
+            "delete_write_successes": 0,
+            "get_coordination_us": 348678,
+            "get_read_attempts": 2344,
+            "get_read_successes": 2344,
+            "get_repair_attempts": 2344,
+            "get_repair_successes": 2344,
+            "live": 349,
+            "put_coordination_us": 56601,
+            "put_write_attempts": 656,
+            "put_write_successes": 656,
+            "total": 349
+          },
+          "instrumentation": {
+            "client_gets": 1172,
+            "client_puts": 328,
+            "client_deletes": 0,
+            "avg_get_read_attempts_per_get": 2.0,
+            "avg_get_read_successes_per_get": 2.0,
+            "avg_get_repair_attempts_per_get": 2.0,
+            "avg_get_repair_successes_per_get": 2.0,
+            "avg_put_write_attempts_per_put": 2.0,
+            "avg_put_write_successes_per_put": 2.0,
+            "avg_delete_write_attempts_per_delete": 0.0,
+            "avg_get_coordination_us": 297.507,
+            "avg_put_coordination_us": 172.564,
+            "avg_delete_coordination_us": 0.0
+          }
+        }
+      },
+      "failure": {
+        "terminated_node": "node0",
+        "surviving_endpoints": [
+          "127.0.0.1:58984",
+          "127.0.0.1:58985"
+        ],
+        "post_failure_read_checks": 200,
+        "post_failure_read_successes": 200
+      }
+    },
+    {
+      "trial": 4,
+      "cluster": "node0:127.0.0.1:59159,node1:127.0.0.1:59160,node2:127.0.0.1:59161",
+      "ports": [
+        59159,
+        59160,
+        59161
+      ],
+      "phases": {
+        "baseline": {
+          "name": "baseline",
+          "operations": 1500,
+          "successes": 1500,
+          "errors": 0,
+          "throughput_ops_sec": 4314.91,
+          "latency_p50_ms": 2.223,
+          "latency_p99_ms": 7.779,
+          "elapsed_sec": 0.348,
+          "metrics_delta": {
+            "client_deletes": 0,
+            "client_gets": 1194,
+            "client_puts": 306,
+            "delete_coordination_us": 0,
+            "delete_write_attempts": 0,
+            "delete_write_successes": 0,
+            "get_coordination_us": 593882,
+            "get_read_attempts": 3582,
+            "get_read_successes": 3582,
+            "get_repair_attempts": 2388,
+            "get_repair_successes": 2388,
+            "live": 0,
+            "put_coordination_us": 65973,
+            "put_write_attempts": 612,
+            "put_write_successes": 612,
+            "total": 0
+          },
+          "instrumentation": {
+            "client_gets": 1194,
+            "client_puts": 306,
+            "client_deletes": 0,
+            "avg_get_read_attempts_per_get": 3.0,
+            "avg_get_read_successes_per_get": 3.0,
+            "avg_get_repair_attempts_per_get": 2.0,
+            "avg_get_repair_successes_per_get": 2.0,
+            "avg_put_write_attempts_per_put": 2.0,
+            "avg_put_write_successes_per_put": 2.0,
+            "avg_delete_write_attempts_per_delete": 0.0,
+            "avg_get_coordination_us": 497.389,
+            "avg_put_coordination_us": 215.598,
+            "avg_delete_coordination_us": 0.0
+          }
+        },
+        "after_node0_failure": {
+          "name": "after_node0_failure",
+          "operations": 1500,
+          "successes": 1500,
+          "errors": 0,
+          "throughput_ops_sec": 3528.08,
+          "latency_p50_ms": 2.803,
+          "latency_p99_ms": 7.969,
+          "elapsed_sec": 0.425,
+          "metrics_delta": {
+            "client_deletes": 0,
+            "client_gets": 1194,
+            "client_puts": 306,
+            "delete_coordination_us": 0,
+            "delete_write_attempts": 0,
+            "delete_write_successes": 0,
+            "get_coordination_us": 348744,
+            "get_read_attempts": 2388,
+            "get_read_successes": 2388,
+            "get_repair_attempts": 2388,
+            "get_repair_successes": 2388,
+            "live": 335,
+            "put_coordination_us": 48544,
+            "put_write_attempts": 612,
+            "put_write_successes": 612,
+            "total": 335
+          },
+          "instrumentation": {
+            "client_gets": 1194,
+            "client_puts": 306,
+            "client_deletes": 0,
+            "avg_get_read_attempts_per_get": 2.0,
+            "avg_get_read_successes_per_get": 2.0,
+            "avg_get_repair_attempts_per_get": 2.0,
+            "avg_get_repair_successes_per_get": 2.0,
+            "avg_put_write_attempts_per_put": 2.0,
+            "avg_put_write_successes_per_put": 2.0,
+            "avg_delete_write_attempts_per_delete": 0.0,
+            "avg_get_coordination_us": 292.08,
+            "avg_put_coordination_us": 158.641,
+            "avg_delete_coordination_us": 0.0
+          }
+        }
+      },
+      "failure": {
+        "terminated_node": "node0",
+        "surviving_endpoints": [
+          "127.0.0.1:59160",
+          "127.0.0.1:59161"
+        ],
+        "post_failure_read_checks": 200,
+        "post_failure_read_successes": 200
+      }
+    },
+    {
+      "trial": 5,
+      "cluster": "node0:127.0.0.1:59333,node1:127.0.0.1:59334,node2:127.0.0.1:59335",
+      "ports": [
+        59333,
+        59334,
+        59335
+      ],
+      "phases": {
+        "baseline": {
+          "name": "baseline",
+          "operations": 1500,
+          "successes": 1500,
+          "errors": 0,
+          "throughput_ops_sec": 4365.31,
+          "latency_p50_ms": 2.262,
+          "latency_p99_ms": 7.979,
+          "elapsed_sec": 0.344,
+          "metrics_delta": {
+            "client_deletes": 0,
+            "client_gets": 1211,
+            "client_puts": 289,
+            "delete_coordination_us": 0,
+            "delete_write_attempts": 0,
+            "delete_write_successes": 0,
+            "get_coordination_us": 527586,
+            "get_read_attempts": 3633,
+            "get_read_successes": 3633,
+            "get_repair_attempts": 2422,
+            "get_repair_successes": 2422,
+            "live": 0,
+            "put_coordination_us": 54368,
+            "put_write_attempts": 578,
+            "put_write_successes": 578,
+            "total": 0
+          },
+          "instrumentation": {
+            "client_gets": 1211,
+            "client_puts": 289,
+            "client_deletes": 0,
+            "avg_get_read_attempts_per_get": 3.0,
+            "avg_get_read_successes_per_get": 3.0,
+            "avg_get_repair_attempts_per_get": 2.0,
+            "avg_get_repair_successes_per_get": 2.0,
+            "avg_put_write_attempts_per_put": 2.0,
+            "avg_put_write_successes_per_put": 2.0,
+            "avg_delete_write_attempts_per_delete": 0.0,
+            "avg_get_coordination_us": 435.661,
+            "avg_put_coordination_us": 188.125,
+            "avg_delete_coordination_us": 0.0
+          }
+        },
+        "after_node0_failure": {
+          "name": "after_node0_failure",
+          "operations": 1500,
+          "successes": 1500,
+          "errors": 0,
+          "throughput_ops_sec": 3552.98,
+          "latency_p50_ms": 2.793,
+          "latency_p99_ms": 8.055,
+          "elapsed_sec": 0.422,
+          "metrics_delta": {
+            "client_deletes": 0,
+            "client_gets": 1211,
+            "client_puts": 289,
+            "delete_coordination_us": 0,
+            "delete_write_attempts": 0,
+            "delete_write_successes": 0,
+            "get_coordination_us": 348163,
+            "get_read_attempts": 2422,
+            "get_read_successes": 2422,
+            "get_repair_attempts": 2422,
+            "get_repair_successes": 2422,
+            "live": 323,
+            "put_coordination_us": 42248,
+            "put_write_attempts": 578,
+            "put_write_successes": 578,
+            "total": 323
+          },
+          "instrumentation": {
+            "client_gets": 1211,
+            "client_puts": 289,
+            "client_deletes": 0,
+            "avg_get_read_attempts_per_get": 2.0,
+            "avg_get_read_successes_per_get": 2.0,
+            "avg_get_repair_attempts_per_get": 2.0,
+            "avg_get_repair_successes_per_get": 2.0,
+            "avg_put_write_attempts_per_put": 2.0,
+            "avg_put_write_successes_per_put": 2.0,
+            "avg_delete_write_attempts_per_delete": 0.0,
+            "avg_get_coordination_us": 287.5,
+            "avg_put_coordination_us": 146.187,
+            "avg_delete_coordination_us": 0.0
+          }
+        }
+      },
+      "failure": {
+        "terminated_node": "node0",
+        "surviving_endpoints": [
+          "127.0.0.1:59334",
+          "127.0.0.1:59335"
+        ],
+        "post_failure_read_checks": 200,
+        "post_failure_read_successes": 200
+      }
+    }
+  ],
+  "summary": {
     "baseline": {
-      "name": "baseline",
-      "operations": 1500,
-      "successes": 1500,
+      "throughput_ops_sec": {
+        "mean": 4233.22,
+        "median": 4314.91,
+        "stddev": 181.73
+      },
+      "latency_p50_ms": {
+        "mean": 2.281,
+        "median": 2.262,
+        "stddev": 0.066
+      },
+      "latency_p99_ms": {
+        "mean": 7.972,
+        "median": 7.979,
+        "stddev": 0.251
+      },
+      "successes": 7500,
       "errors": 0,
-      "throughput_ops_sec": 2432.88,
-      "latency_p50_ms": 4.872,
-      "latency_p99_ms": 7.277,
-      "elapsed_sec": 0.617
+      "instrumentation": {
+        "avg_delete_coordination_us": {
+          "mean": 0.0,
+          "median": 0.0,
+          "stddev": 0.0
+        },
+        "avg_delete_write_attempts_per_delete": {
+          "mean": 0.0,
+          "median": 0.0,
+          "stddev": 0.0
+        },
+        "avg_get_coordination_us": {
+          "mean": 465.854,
+          "median": 464.427,
+          "stddev": 31.365
+        },
+        "avg_get_read_attempts_per_get": {
+          "mean": 3.0,
+          "median": 3.0,
+          "stddev": 0.0
+        },
+        "avg_get_read_successes_per_get": {
+          "mean": 3.0,
+          "median": 3.0,
+          "stddev": 0.0
+        },
+        "avg_get_repair_attempts_per_get": {
+          "mean": 2.0,
+          "median": 2.0,
+          "stddev": 0.0
+        },
+        "avg_get_repair_successes_per_get": {
+          "mean": 2.0,
+          "median": 2.0,
+          "stddev": 0.0
+        },
+        "avg_put_coordination_us": {
+          "mean": 197.37,
+          "median": 192.401,
+          "stddev": 11.36
+        },
+        "avg_put_write_attempts_per_put": {
+          "mean": 2.0,
+          "median": 2.0,
+          "stddev": 0.0
+        },
+        "avg_put_write_successes_per_put": {
+          "mean": 2.0,
+          "median": 2.0,
+          "stddev": 0.0
+        },
+        "client_deletes": {
+          "mean": 0,
+          "median": 0,
+          "stddev": 0.0
+        },
+        "client_gets": {
+          "mean": 1186.6,
+          "median": 1188,
+          "stddev": 17.401
+        },
+        "client_puts": {
+          "mean": 313.4,
+          "median": 312,
+          "stddev": 17.401
+        }
+      }
     },
     "after_node0_failure": {
-      "name": "after_node0_failure",
-      "operations": 1500,
-      "successes": 1500,
+      "throughput_ops_sec": {
+        "mean": 3502.23,
+        "median": 3527.61,
+        "stddev": 52.95
+      },
+      "latency_p50_ms": {
+        "mean": 2.821,
+        "median": 2.819,
+        "stddev": 0.025
+      },
+      "latency_p99_ms": {
+        "mean": 8.089,
+        "median": 8.089,
+        "stddev": 0.085
+      },
+      "successes": 7500,
       "errors": 0,
-      "throughput_ops_sec": 3637.95,
-      "latency_p50_ms": 3.2,
-      "latency_p99_ms": 9.999,
-      "elapsed_sec": 0.412
+      "instrumentation": {
+        "avg_delete_coordination_us": {
+          "mean": 0.0,
+          "median": 0.0,
+          "stddev": 0.0
+        },
+        "avg_delete_write_attempts_per_delete": {
+          "mean": 0.0,
+          "median": 0.0,
+          "stddev": 0.0
+        },
+        "avg_get_coordination_us": {
+          "mean": 291.506,
+          "median": 292.08,
+          "stddev": 19.822
+        },
+        "avg_get_read_attempts_per_get": {
+          "mean": 2.0,
+          "median": 2.0,
+          "stddev": 0.0
+        },
+        "avg_get_read_successes_per_get": {
+          "mean": 2.0,
+          "median": 2.0,
+          "stddev": 0.0
+        },
+        "avg_get_repair_attempts_per_get": {
+          "mean": 2.0,
+          "median": 2.0,
+          "stddev": 0.0
+        },
+        "avg_get_repair_successes_per_get": {
+          "mean": 2.0,
+          "median": 2.0,
+          "stddev": 0.0
+        },
+        "avg_put_coordination_us": {
+          "mean": 158.402,
+          "median": 158.641,
+          "stddev": 15.184
+        },
+        "avg_put_write_attempts_per_put": {
+          "mean": 2.0,
+          "median": 2.0,
+          "stddev": 0.0
+        },
+        "avg_put_write_successes_per_put": {
+          "mean": 2.0,
+          "median": 2.0,
+          "stddev": 0.0
+        },
+        "client_deletes": {
+          "mean": 0,
+          "median": 0,
+          "stddev": 0.0
+        },
+        "client_gets": {
+          "mean": 1186.6,
+          "median": 1188,
+          "stddev": 17.401
+        },
+        "client_puts": {
+          "mean": 313.4,
+          "median": 312,
+          "stddev": 17.401
+        }
+      }
     }
   },
-  "failure": {
-    "terminated_node": "node0",
-    "surviving_endpoints": [
-      "127.0.0.1:64452",
-      "127.0.0.1:64453"
-    ],
-    "post_failure_read_checks": 200,
-    "post_failure_read_successes": 200
-  }
+  "explanation": "The original single-run throughput increase did not reproduce under controlled multi-trial conditions. Instrumentation still shows lower per-GET coordination after failure: reachable read fan-out dropped from 3.0 to 2.0 nodes per GET and average GET coordination fell from 465.854 us to 291.506 us. PUT fan-out stayed roughly flat (2.0 vs 2.0 attempts per PUT), so the original increase was likely run-to-run/local socket behavior, while the clean run is dominated by the same load being served by two coordinator nodes instead of three."
 }
